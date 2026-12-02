@@ -12,11 +12,11 @@
 <title>信用卡管家</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#7d8798;--line:#e8ecf2;--blue:#4568f5;--green:#16a47a;--red:#e36b70;--shadow:0 8px 28px rgba(24,39,75,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:40px}
-header{background:linear-gradient(135deg,#101827,#263d69);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 20px;border-radius:0 0 22px 22px}
-.wrap{max-width:980px;margin:auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:20px;font-weight:750;letter-spacing:.3px}.sub{color:#c4cde0;font-size:12px;margin-top:5px}
+*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:40px}
+header{display:block;width:100%;max-width:100%;overflow:hidden;background:linear-gradient(135deg,#101827,#263d69);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 18px;border-radius:0 0 20px 20px}
+.wrap{width:100%;max-width:980px;min-width:0;margin:auto;padding:0 4px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}.brand{font-size:20px;font-weight:750;letter-spacing:.3px;white-space:nowrap}.sub{color:#c4cde0;font-size:12px;margin-top:5px}
 button,.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:650;font-size:13px;cursor:pointer}.primary{background:var(--blue);color:white}.light{background:#ffffff20;color:#fff;border:1px solid #ffffff35}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0f0;color:#c94f58}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}.stat{background:#ffffff12;border:1px solid #ffffff1b;border-radius:16px;padding:14px}.stat small{display:block;color:#c5cee0;font-size:11px;margin-bottom:8px}.stat strong{font-size:clamp(17px,4vw,24px);font-weight:750}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;width:100%;min-width:0}.stat{min-width:0;overflow:hidden;background:#ffffff12;border:1px solid #ffffff1b;border-radius:15px;padding:11px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.stat small{display:block;width:100%;color:#c5cee0;font-size:11px;margin-bottom:9px;white-space:nowrap}.stat-amount{display:block!important;width:100%;font-size:clamp(11px,3.1vw,15px)!important;font-weight:750!important;white-space:nowrap;letter-spacing:-.3px;margin-top:8px}.gauge{--percent:0%;width:clamp(48px,14vw,62px);height:clamp(48px,14vw,62px);border-radius:50%;display:grid;place-items:center;background:conic-gradient(#91a8ff var(--percent),#ffffff26 0);position:relative;flex:none}.gauge:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#1c2a43}.gauge-inner{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%}.gauge-inner strong{font-size:clamp(11px,3vw,14px);font-weight:800;color:#fff}.available-gauge{background:conic-gradient(#36c99b var(--percent),#ffffff26 0)}.debt-gauge{background:conic-gradient(#ff9b85 var(--percent),#ffffff26 0)}
 main{max-width:980px;margin:20px auto;padding:0 16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card,.panel{background:var(--card);border:1px solid #edf0f5;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .card-top{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#edf1ff;color:#3e5ed7;font-weight:800;overflow:hidden;flex:none}.logo img{width:100%;height:100%;object-fit:contain;background:#fff}.bank{font-weight:700;font-size:14px}.cardname{font-size:11px;color:var(--muted);margin-top:3px}.card-actions{margin-left:auto;display:none;gap:5px}.card.show-actions .card-actions{display:flex}.tiny{padding:7px 9px;font-size:11px;border-radius:9px}
@@ -24,16 +24,29 @@ main{max-width:980px;margin:20px auto;padding:0 16px}.section-head{display:flex;
 .panel{margin-top:12px}.chart-wrap{height:230px;position:relative}.chart-wrap canvas{width:100%;height:100%}.chart-tools{display:flex;gap:8px;align-items:center}.chart-tools select{width:auto}
 input,select{width:100%;border:1px solid #dfe4ec;border-radius:11px;padding:11px 12px;font-size:14px;background:#fff;color:var(--ink);outline:none}label{display:block;font-size:12px;color:#657086;margin:12px 0 6px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal{position:fixed;inset:0;background:#10182788;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}.modal.show{display:flex}.dialog{width:min(100%,520px);max-height:92vh;overflow:auto;background:white;border-radius:22px;padding:20px;box-shadow:0 20px 60px #0003}.dialog h3{margin:0 0 8px}.dialog-actions{display:flex;gap:8px;margin-top:18px}.dialog-actions button{flex:1}.bill-list{display:grid;gap:8px}.bill-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}.bill-item strong{font-size:14px}.empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{font-size:12px}
 .notice{font-size:11px;color:var(--muted);line-height:1.6;margin:16px 2px}
-@media(max-width:620px){main{margin:12px auto;padding:0 12px}.wrap{padding:0 2px}.stats{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:16px}.cards{grid-template-columns:1fr}.section-head{margin-top:22px}.card{padding:14px}.form-grid{grid-template-columns:1fr 1fr}.chart-wrap{height:210px}}
+@media(max-width:620px){header{padding-left:10px;padding-right:10px;border-radius:0 0 18px 18px}.wrap{padding:0;width:100%}.top{gap:6px}.brand{font-size:18px}.sub{font-size:11px}.top .light{padding:9px 10px;font-size:11px;white-space:nowrap}.stats{gap:6px;margin-top:16px}.stat{padding:10px 4px;border-radius:13px}.stat small{font-size:10px;margin-bottom:8px}.stat-amount{font-size:clamp(10px,2.9vw,13px)!important;letter-spacing:-.45px}.gauge{width:clamp(46px,13vw,58px);height:clamp(46px,13vw,58px)}.gauge:before{inset:4px}.gauge-inner strong{font-size:11px}main{width:100%;margin:12px auto;padding:0 12px}.cards{grid-template-columns:1fr}.section-head{margin-top:22px}.card{padding:14px}.form-grid{grid-template-columns:1fr 1fr}.chart-wrap{height:210px}}
+@media(max-width:360px){.brand{font-size:16px}.top .light{padding:8px;font-size:10px}.stat-amount{font-size:10px!important}.stats{gap:4px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top"><div><div class="brand">✦ 信用卡管家</div><div class="sub">额度 · 账单 · 趋势，一目了然</div></div><button class="light" id="addBtn">＋ 添加信用卡</button></div>
  <div class="stats">
-  <div class="stat"><small>信用卡总额度</small><strong id="totalLimit">¥0.00</strong></div>
-  <div class="stat"><small>总已用额度</small><strong id="totalUsed">¥0.00</strong></div>
-  <div class="stat"><small>总可用额度</small><strong id="totalAvailable">¥0.00</strong></div>
+  <div class="stat">
+   <small>总额度</small>
+   <div class="gauge" id="limitGauge" style="--percent:100%"><div class="gauge-inner"><strong id="limitPercent">100%</strong></div></div>
+   <strong class="stat-amount" id="totalLimit">¥0.00</strong>
+  </div>
+  <div class="stat">
+   <small>可用额度</small>
+   <div class="gauge available-gauge" id="availableGauge" style="--percent:0%"><div class="gauge-inner"><strong id="availablePercent">0%</strong></div></div>
+   <strong class="stat-amount" id="totalAvailable">¥0.00</strong>
+  </div>
+  <div class="stat">
+   <small>欠款额度</small>
+   <div class="gauge debt-gauge" id="debtGauge" style="--percent:0%"><div class="gauge-inner"><strong id="debtPercent">0%</strong></div></div>
+   <strong class="stat-amount" id="totalUsed">¥0.00</strong>
+  </div>
  </div>
 </div></header>
 <main>
@@ -81,7 +94,10 @@ function render(){
  <div class="amount-row"><div><span>总额度</span><strong>${money(c.limit)}</strong></div><div><span>可用额度</span><strong>${money((+c.limit||0)-(+c.used||0))}</strong></div></div><div class="progress"><i style="width:${pct}%"></i></div><div class="foot"><span>已用 ${money(c.used)}</span><span>使用率 ${pct.toFixed(1)}%</span></div><div style="margin-top:14px"><button class="primary tiny" data-bill="${c.id}">＋ 获取账单</button></div>`;
  cards.appendChild(el);
  });
- $('totalLimit').textContent=money(limit);$('totalUsed').textContent=money(used);$('totalAvailable').textContent=money(limit-used);
+ const available=Math.max(0,limit-used),availablePct=limit>0?Math.round(available/limit*100):0,debtPct=limit>0?Math.round(used/limit*100):0;
+ $('totalLimit').textContent=money(limit);$('totalUsed').textContent=money(used);$('totalAvailable').textContent=money(available);
+ $('limitPercent').textContent=limit>0?'100%':'0%';$('availablePercent').textContent=availablePct+'%';$('debtPercent').textContent=debtPct+'%';
+ $('limitGauge').style.setProperty('--percent',limit>0?'100%':'0%');$('availableGauge').style.setProperty('--percent',availablePct+'%');$('debtGauge').style.setProperty('--percent',debtPct+'%');
  if(!data.cards.length)cards.innerHTML='<div class="panel empty" style="grid-column:1/-1">还没有信用卡，点击右上角「添加信用卡」开始记录</div>';
  const filter=$('chartFilter'),old=filter.value;filter.innerHTML='<option value="all">全部信用卡</option>'+data.cards.map(c=>`<option value="${c.id}">${esc(c.bank)} · ${esc(c.name||'信用卡')}</option>`).join('');filter.value=[...filter.options].some(o=>o.value===old)?old:'all';
  renderBills();drawChart();
