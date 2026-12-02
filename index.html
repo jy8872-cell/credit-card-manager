@@ -21,7 +21,7 @@ main{max-width:980px;margin:20px auto;padding:0 16px}.section-head{display:flex;
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card,.panel{background:var(--card);border:1px solid #edf0f5;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .card-top{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#edf1ff;color:#3e5ed7;font-weight:800;overflow:hidden;flex:none}.logo img{width:100%;height:100%;object-fit:contain;background:#fff}.bank{font-weight:700;font-size:14px}.cardname{font-size:11px;color:var(--muted);margin-top:3px}.card-actions{margin-left:auto;display:none;gap:5px}.card.show-actions .card-actions{display:flex}.tiny{padding:7px 9px;font-size:11px;border-radius:9px}
 .amount-row{display:flex;justify-content:space-between;gap:8px;margin:18px 0 9px}.amount-row span{font-size:11px;color:var(--muted)}.amount-row strong{display:block;font-size:16px;margin-top:4px}.progress{height:7px;background:#edf0f5;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#5474ff,#8aa0ff);border-radius:20px}.foot{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:11px}
-.panel{margin-top:12px}.chart-wrap{height:230px;position:relative}.chart-wrap canvas{width:100%;height:100%}.chart-tools{display:flex;gap:8px;align-items:center}.chart-tools select{width:auto}
+.panel{margin-top:12px}.chart-wrap{height:230px;position:relative}.chart-wrap canvas{width:100%;height:100%;touch-action:pan-y}.chart-tooltip{position:absolute;display:none;z-index:2;pointer-events:none;transform:translate(-50%,-115%);padding:8px 11px;border-radius:10px;background:rgba(30,42,67,.92);color:#fff;font-size:12px;font-weight:650;white-space:nowrap;box-shadow:0 5px 16px #17203333}.chart-tools{display:flex;gap:8px;align-items:center}.chart-tools select{width:auto}
 input,select{width:100%;border:1px solid #dfe4ec;border-radius:11px;padding:11px 12px;font-size:14px;background:#fff;color:var(--ink);outline:none}label{display:block;font-size:12px;color:#657086;margin:12px 0 6px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal{position:fixed;inset:0;background:#10182788;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}.modal.show{display:flex}.dialog{width:min(100%,520px);max-height:92vh;overflow:auto;background:white;border-radius:22px;padding:20px;box-shadow:0 20px 60px #0003}.dialog h3{margin:0 0 8px}.dialog-actions{display:flex;gap:8px;margin-top:18px}.dialog-actions button{flex:1}.bill-list{display:grid;gap:8px}.bill-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}.bill-item strong{font-size:14px}.empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{font-size:12px}
 .notice{font-size:11px;color:var(--muted);line-height:1.6;margin:16px 2px}
 @media(max-width:620px){header{padding-left:10px;padding-right:10px;border-radius:0 0 18px 18px}.wrap{padding:0;width:100%}.top{gap:6px}.brand{font-size:18px}.sub{font-size:11px}.top .light{padding:9px 10px;font-size:11px;white-space:nowrap}.stats{gap:6px;margin-top:16px}.stat{padding:10px 4px;border-radius:13px}.stat small{font-size:10px;margin-bottom:8px}.stat-amount{font-size:clamp(10px,2.9vw,13px)!important;letter-spacing:-.45px}.gauge{width:clamp(46px,13vw,58px);height:clamp(46px,13vw,58px)}.gauge:before{inset:4px}.gauge-inner strong{font-size:11px}main{width:100%;margin:12px auto;padding:0 12px}.cards{grid-template-columns:1fr}.section-head{margin-top:22px}.card{padding:14px}.form-grid{grid-template-columns:1fr 1fr}.chart-wrap{height:210px}}
@@ -225,7 +225,7 @@ main{background:transparent}
 </header>
 <main>
  <div class="section-head"><h2>账单总汇</h2></div>
- <div class="panel"><div class="chart-wrap"><canvas id="chart"></canvas></div></div>
+ <div class="panel"><div class="chart-wrap"><canvas id="chart" aria-label="最近六个月账单趋势，点击数据点查看当月总账单金额"></canvas><div id="chartTooltip" class="chart-tooltip" role="status" aria-live="polite"></div></div></div>
  <div class="section-head"><h2>我的信用卡</h2><span class="muted" id="cardCount">0 张卡</span></div>
  <div id="cards" class="cards"></div>
  <div class="section-head"><h2>账单明细</h2><span class="muted">按月份汇总</span></div>
@@ -402,18 +402,33 @@ $('saveBill').onclick=()=>{const month=$('billMonth').value,amount=+$('billAmoun
 function renderBills(){const box=$('billList');const months=[...new Set(data.bills.map(b=>b.month))].sort().reverse();if(!months.length){box.innerHTML='<div class="empty">还没有账单记录，进入对应信用卡添加月账单</div>';return}box.innerHTML=months.map(m=>{const rows=data.bills.filter(b=>b.month===m),sum=rows.reduce((s,b)=>s+(+b.amount||0),0);return `<div class="bill-item" style="display:block"><div style="display:flex;justify-content:space-between;margin-bottom:9px"><strong>${monthDisplayLabel(m)}</strong><strong>${money(sum)}</strong></div>${rows.map(b=>{const c=data.cards.find(x=>x.id===b.cardId);return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;color:#657086;font-size:12px"><span>${esc(c?.bank||'已删除的卡')} · ${esc(c?.name||'信用卡')}</span><span>${money(b.amount)} <button class="outline tiny" data-bedit="${b.id}">编辑</button> <button class="danger tiny" data-bdel="${b.id}">删除</button></span></div>`}).join('')}</div>`}).join('')}
 $('billList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const item=data.bills.find(x=>x.id===(b.dataset.bedit||b.dataset.bdel));if(b.dataset.bedit)openBill(item.cardId,item);if(b.dataset.bdel&&confirm('删除这条账单？')){data.bills=data.bills.filter(x=>x.id!==item.id);save()}});
 
+let chartHitPoints=[];
 function drawChart(){const canvas=$('chart'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
 const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));return localMonthKey(d)});
  const vals=months.map(m=>data.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));const max=Math.max(100,...vals)*1.15,left=42,right=12,top=16,bottom=32,cw=w-left-right,ch=h-top-bottom;
  ctx.font='10px -apple-system';ctx.textAlign='right';ctx.fillStyle='#8b95a5';ctx.strokeStyle='#edf0f5';ctx.lineWidth=1;
  for(let i=0;i<4;i++){const y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/3)).toLocaleString('zh-CN',{maximumFractionDigits:0}),left-7,y+3)}
- const pts=vals.map((v,i)=>({x:left+(cw*i/5),y:top+ch-(v/max)*ch}));
+ const pts=vals.map((v,i)=>({x:left+(cw*i/5),y:top+ch-(v/max)*ch,month:months[i],amount:vals[i]}));chartHitPoints=pts;
  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#5272f5';ctx.lineWidth=2.5;ctx.stroke();
  if(pts.length){ctx.lineTo(pts[pts.length-1].x,top+ch);ctx.lineTo(pts[0].x,top+ch);ctx.closePath();const g=ctx.createLinearGradient(0,top,0,top+ch);g.addColorStop(0,'rgba(82,114,245,.22)');g.addColorStop(1,'rgba(82,114,245,0)');ctx.fillStyle=g;ctx.fill()}
  ctx.textAlign='center';ctx.fillStyle='#8b95a5';months.forEach((m,i)=>{ctx.fillText(m===localMonthKey()?'本月':m.slice(2),pts[i].x,h-9)});pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='#5272f5';ctx.fill()});
  
 }
-window.addEventListener('resize',drawChart);
+const chartCanvas=$('chart'),chartTooltip=$('chartTooltip');
+function showChartAmount(clientX,clientY,preferX=false){
+ const rect=chartCanvas.getBoundingClientRect();if(!chartHitPoints.length)return;
+ const x=clientX-rect.left,y=clientY-rect.top;
+ let nearest=null,best=Infinity;
+ chartHitPoints.forEach(p=>{const dx=p.x-x,dy=p.y-y,d=preferX?Math.abs(dx):Math.hypot(dx,dy);if(d<best){best=d;nearest=p}});
+ if(!nearest||best>(preferX?28:22)){chartTooltip.style.display='none';return}
+ chartTooltip.textContent=`${nearest.month.replace('-', '年')}月 · 总账单 ${money(nearest.amount)}`;
+ chartTooltip.style.left=Math.max(72,Math.min(rect.width-72,nearest.x))+'px';
+ chartTooltip.style.top=Math.max(36,nearest.y)+'px';chartTooltip.style.display='block';
+}
+chartCanvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')showChartAmount(e.clientX,e.clientY)});
+chartCanvas.addEventListener('pointerleave',()=>{chartTooltip.style.display='none'});
+chartCanvas.addEventListener('click',e=>showChartAmount(e.clientX,e.clientY,true));
+window.addEventListener('resize',()=>{chartTooltip.style.display='none';drawChart()});
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='信用卡管家备份.json';a.click();URL.revokeObjectURL(a.href)};
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.cards)||!Array.isArray(x.bills))throw Error();if(confirm('导入将覆盖当前数据，确定继续吗？')){data=x;save()}}catch{alert('文件格式不正确，无法导入')}e.target.value=''};
 render();
