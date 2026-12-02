@@ -1,4 +1,4 @@
-const CACHE_NAME = 'credit-card-manager-v5';
+const CACHE_NAME = 'credit-card-manager-v6';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
