@@ -1,21 +1,23 @@
 {
-  "name": "信用卡额度管理",
-  "short_name": "额度管理",
+  "name": "信用卡管家",
+  "short_name": "信用卡管家",
+  "description": "信用卡额度与每月账单管理",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
-  "description": "个人信用卡额度与月度使用管理",
+  "orientation": "portrait",
+  "background_color": "#f3f5f9",
+  "theme_color": "#101827",
+  "lang": "zh-CN",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
