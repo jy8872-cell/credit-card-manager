@@ -197,7 +197,7 @@ main{background:transparent}
 <header>
  <div class="wrap">
   <div class="top" id="addCardHoldArea" role="button" aria-label="长按添加信用卡" title="长按此区域添加信用卡">
-   <button type="button" class="outline tiny back-entry" id="backEntry" aria-label="返回上一页">‹</button>
+   <button type="button" class="back-entry" id="backEntry" aria-label="返回上一页" title="返回上一页">&lt;</button>
    <div><div class="brand">✦ 信用卡管家</div><div class="sub">额度 · 账单 · 趋势，一目了然</div></div>
   </div>
   <section class="summary-dashboard" aria-label="信用卡额度总览">
@@ -309,7 +309,7 @@ $('cards').addEventListener('pointermove',e=>{if(pressTimer&&pressStart&&Math.hy
 function finishPressDrag(e){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}if(pressActive&&dragCardId){const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card');const target=under?.querySelector('[data-edit]')?.dataset.edit;const from=dragCardId;pressActive=false;dragCardId=null;document.querySelectorAll('.card').forEach(x=>x.classList.remove('dragging','drag-over'));if(target)reorderCard(from,target);}pressStart=null;}
 $('cards').addEventListener('pointerup',finishPressDrag);$('cards').addEventListener('pointercancel',finishPressDrag);
 $('cards').addEventListener('dragstart',e=>{if(e.target.closest('.card'))e.target.closest('.card').setAttribute('draggable','true')});
-$('backEntry').addEventListener('click',e=>{e.stopPropagation();if(history.length>1)history.back();else location.href='../';});
+const backEntry=$('backEntry');backEntry.textContent='‹';backEntry.setAttribute('aria-label','返回上一页');backEntry.addEventListener('click',e=>{e.stopPropagation();if(history.length>1)history.back();else location.href='../';});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let pendingLogoData=null;
 function setLogoPreview(src){
