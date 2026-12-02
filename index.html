@@ -246,7 +246,7 @@ main{background:transparent}
   </div>
  </div>
  <datalist id="banks">
- <option>招商银行</option><option>中国工商银行</option><option>中国建设银行</option><option>中国银行</option><option>中国农业银行</option><option>交通银行</option><option>中信银行</option><option>中国光大银行</option><option>华夏银行</option><option>中国民生银行</option><option>广发银行</option><option>平安银行</option><option>浦发银行</option><option>兴业银行</option><option>邮储银行</option><option>上海银行</option><option>北京银行</option>
+ <option>招商银行</option><option>中国工商银行</option><option>中国建设银行</option><option>中国银行</option><option>中国农业银行</option><option>交通银行</option><option>中信银行</option><option>中国光大银行</option><option>华夏银行</option><option>中国民生银行</option><option>广发银行</option><option>平安银行</option><option>浦发银行</option><option>兴业银行</option><option>邮储银行</option><option>上海银行</option><option>北京银行</option><option>广州银行</option><option>深圳农商银行</option>
  </datalist>
  <div class="form-grid"><div><label>卡片名称 / 尾号</label><input id="cardName" placeholder="例如：经典白金卡 1234"></div><div><label>信用卡总额度（元）</label><input id="limitInput" type="number" min="0" step="0.01" placeholder="50000"></div><div><label>当前已用额度（元）</label><input id="usedInput" type="number" min="0" step="0.01" placeholder="0"></div></div>
  <div class="dialog-actions"><button class="outline" id="cancelCard">取消</button><button class="primary" id="saveCard">保存信用卡</button></div>
@@ -262,14 +262,39 @@ const BANKS={
  '招商银行':'cmbchina.com','中国工商银行':'icbc.com.cn','中国建设银行':'ccb.com','中国银行':'boc.cn',
  '中国农业银行':'abchina.com','交通银行':'bankcomm.com','中信银行':'citicbank.com','中国光大银行':'cebbank.com',
  '华夏银行':'hxb.com.cn','中国民生银行':'cmbc.com.cn','广发银行':'cgbchina.com.cn','平安银行':'bank.pingan.com',
- '浦发银行':'spdb.com.cn','兴业银行':'cib.com.cn','邮储银行':'psbc.com','上海银行':'bosc.cn','北京银行':'bankofbeijing.com.cn'
+ '浦发银行':'spdb.com.cn','上海浦东发展银行':'spdb.com.cn','兴业银行':'cib.com.cn','邮储银行':'psbc.com','上海银行':'bosc.cn','北京银行':'bankofbeijing.com.cn','广州银行':'gzcb.com.cn','广州市商业银行':'gzcb.com.cn','深圳农商银行':'4001961200.com','深圳农商行':'4001961200.com','深圳农村商业银行':'4001961200.com','中国中信银行':'citicbank.com','广东发展银行':'cgbchina.com.cn','中国平安银行':'bank.pingan.com'
 };
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem('ccm-data')||'{"cards":[],"bills":[]}');
 const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function save(){localStorage.setItem('ccm-data',JSON.stringify(data));render()}
-function logoHTML(card){const bank=card.bank,domain=BANKS[bank],src=card.logoData|| (domain?`https://www.google.com/s2/favicons?domain=${domain}&sz=512`:'' );return `<div class="logo">${src?`<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${src}" onerror="this.remove()">`:''}</div>`}
+
+// 高清银行标识：优先使用矢量 SVG；深圳农商银行使用其 2021 年焕新后的高清标识。
+// 自定义上传的 logoData 始终优先，不会被自动 Logo 覆盖。
+const BANK_LOGOS={
+ '平安银行':{src:'https://svglogo.top/library/pay/SPABANK.svg',aliases:['中国平安银行']},
+ '中信银行':{src:'https://svglogo.top/library/pay/CITIC.svg',aliases:['中国中信银行']},
+ '浦发银行':{src:'https://svglogo.top/library/pay/SPDB.svg',aliases:['上海浦东发展银行','上海浦东发展银行股份有限公司']},
+ '广发银行':{src:'https://svglogo.top/library/pay/GDB.svg',aliases:['广东发展银行','广东发展银行股份有限公司']},
+ '广州银行':{src:'https://svglogo.top/library/pay/GZCB.svg',aliases:['广州市商业银行']},
+ '华夏银行':{src:'https://svglogo.top/library/pay/HXB.svg',aliases:['华夏银行股份有限公司']},
+ '深圳农商银行':{src:'https://www.wzbke.com/uploads/logo/20230320/20230320151546_403.png',aliases:['深圳农商行','深圳农村商业银行','深圳农村商业银行股份有限公司']},
+ '北京银行':{src:'https://svglogo.top/library/pay/BOB.svg',aliases:['北京银行股份有限公司']}
+};
+function bankLogoSource(bankName){
+ const name=String(bankName||'').replace(/\s/g,'').replace(/股份有限公司$/,'');
+ for(const [canonical,item] of Object.entries(BANK_LOGOS)){
+  if(name===canonical||item.aliases.includes(name))return item.src;
+ }
+ return '';
+}
+function logoHTML(card){
+ const bank=card.bank,domain=BANKS[bank],fallback=domain?`https://www.google.com/s2/favicons?domain=${domain}&sz=512`:'';
+ const src=card.logoData||bankLogoSource(bank)||fallback;
+ const errorHandler=!card.logoData&&src&&fallback&&src!==fallback?`onerror="this.onerror=null;this.src='${fallback}'"`:`onerror="this.remove()"`;
+ return `<div class="logo">${src?`<img alt="${esc(bank)} Logo" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${src}" ${errorHandler}>`:''}</div>`;
+}
 
 function localMonthKey(date=new Date()){
  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0');
