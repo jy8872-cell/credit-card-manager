@@ -186,7 +186,8 @@ main{background:transparent}
 .chart-tools select{border-color:#eadfce}
 
 .top{position:relative}
-.back-entry{margin-right:10px;flex-shrink:0;padding:7px 10px}
+.back-entry{margin-right:10px;flex-shrink:0;width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:rgba(255,255,255,.20);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:25px;font-weight:400;line-height:1;box-shadow:0 2px 8px rgba(95,65,28,.08)}
+.back-entry:active{background:rgba(255,255,255,.32)}
 .card{touch-action:pan-y;cursor:grab}
 .card.dragging{opacity:.45;outline:2px dashed #d99a4b}
 .card.drag-over{border-color:#d99a4b}
@@ -196,7 +197,7 @@ main{background:transparent}
 <header>
  <div class="wrap">
   <div class="top" id="addCardHoldArea" role="button" aria-label="长按添加信用卡" title="长按此区域添加信用卡">
-   <button type="button" class="outline tiny back-entry" id="backEntry" aria-label="返回上一页">‹ 返回</button>
+   <button type="button" class="outline tiny back-entry" id="backEntry" aria-label="返回上一页">‹</button>
    <div><div class="brand">✦ 信用卡管家</div><div class="sub">额度 · 账单 · 趋势，一目了然</div></div>
   </div>
   <section class="summary-dashboard" aria-label="信用卡额度总览">
