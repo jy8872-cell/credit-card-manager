@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#f5f5f7",
   "theme_color": "#f5f5f7",
-  "description": "个人信用卡银行额度管理与历史记录",
+  "description": "个人信用卡额度与月度使用管理",
   "icons": [
     {
       "src": "icon-192.png",

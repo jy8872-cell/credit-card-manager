@@ -4,11 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="额度管理">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>信用卡额度</title>
 <style>
 :root{color-scheme:light;--bg:#f5f5f7;--card:#fff;--ink:#171719;--muted:#85858d;--line:#e8e8ed;--blue:#1677ff;--red:#e5484d;--green:#159b65}
@@ -44,10 +39,20 @@ footer .bar{max-width:720px;margin:auto;display:flex;gap:10px}footer button{flex
 .sheet{background:var(--bg);width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:22px 22px 14px 14px;padding:18px}
 .sheet h2{margin:0 0 8px;font-size:21px}.sheet .hint{font-size:12px;color:var(--muted)}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 15px;border-radius:20px;font-size:13px;z-index:20;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+
+.bank-head-left{display:flex;align-items:center;gap:10px;min-width:0}
+.bank-logo{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#eef1f6;color:#596273;font-size:13px;font-weight:800;letter-spacing:-1px}
+.bank-logo.cmb{background:#d9272e;color:#fff;font-size:17px;border-radius:7px}
+.chart-wrap{width:100%;overflow:hidden;margin-top:8px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.usage-form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.usage-form .wide{grid-column:1/-1}
+.usage-list .row{align-items:center}
+@media(max-width:420px){.usage-form{grid-template-columns:1fr}.usage-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
-<header><h1>信用卡额度</h1><div class="muted">个人额度管理 · 数据仅保存在本机浏览器</div></header>
+<header><h1>信用卡额度</h1></header>
 <main>
 <section class="hero">
  <div class="eyebrow">当前总额度 · 按银行共享额度去重</div>
@@ -55,13 +60,34 @@ footer .bar{max-width:720px;margin:auto;display:flex;gap:10px}footer button{flex
  <div class="stats"><div><small>银行数量</small><b id="bankCount">0 家</b></div><div><small>信用卡数量</small><b id="cardCount">0 张</b></div><div><small>本月额度变化</small><b id="monthChange">¥0</b></div></div>
 </section>
 <div class="tabs">
- <button class="active" data-tab="overview">额度总览</button><button data-tab="history">额度历史</button><button data-tab="backup">备份管理</button>
+ <button class="active" data-tab="overview">额度总览</button><button data-tab="history">额度历史</button><button data-tab="usage">月度使用</button><button data-tab="backup">备份管理</button>
 </div>
 <section id="overview">
  <div class="panel"><div class="panel-title">银行额度 <span class="muted">每家银行只计一次</span></div><div id="banks"></div></div>
 </section>
 <section id="history" class="hidden">
  <div class="panel"><div class="panel-title">额度调整记录 <span class="muted">按时间倒序</span></div><div id="historyList"></div></div>
+</section>
+<section id="usage" class="hidden">
+ <div class="panel">
+  <div class="panel-title">每月信用卡使用金额 <span class="muted">按月汇总</span></div>
+  <div class="muted">录入每家银行当月实际使用 / 消费金额，图表自动汇总所有银行。金额可随时修改。</div>
+  <div id="usageChart" class="chart-wrap"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">录入 / 修改月度金额</div>
+  <form id="usageForm" class="usage-form">
+   <div><label for="usageMonth">月份</label><input id="usageMonth" type="month" required></div>
+   <div><label for="usageBank">银行</label><select id="usageBank" required></select></div>
+   <div class="wide"><label for="usageAmount">本月使用金额（元）</label><input id="usageAmount" type="number" min="0" step="0.01" required placeholder="例如：25800"></div>
+   <div class="wide"><label for="usageNote">备注（可选）</label><input id="usageNote" placeholder="例如：账单月消费金额"></div>
+   <div class="wide form-actions"><button type="button" class="ghost" id="resetUsage">清空</button><button type="submit" class="primary">保存金额</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-title">月度记录 <span class="muted">可编辑或删除</span></div>
+  <div id="usageList" class="usage-list"></div>
+ </div>
 </section>
 <section id="backup" class="hidden">
  <div class="panel"><div class="panel-title">数据备份与恢复</div>
@@ -88,13 +114,38 @@ footer .bar{max-width:720px;margin:auto;display:flex;gap:10px}footer button{flex
 <script>
 const KEY='personal-credit-limit-v1';
 let data=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{banks:[],history:[]}}catch(e){return {banks:[],history:[]}}}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY))||{};return {banks:Array.isArray(x.banks)?x.banks:[],history:Array.isArray(x.history)?x.history:[],usage:Array.isArray(x.usage)?x.usage:[]}}catch(e){return {banks:[],history:[],usage:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function money(n){return '¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function monthDelta(){let m=new Date().toISOString().slice(0,7);return data.history.filter(x=>x.date.slice(0,7)===m).reduce((a,x)=>a+x.delta,0)}
+function bankLogo(name){
+ const n=String(name||'');
+ if(n.includes('招商')||n.includes('招行'))return '<span class="bank-logo cmb" aria-label="招商银行">招</span>';
+ const known=[['平安','平'],['中信','中'],['浦发','浦'],['广发','广'],['工商','工'],['建设','建'],['农业','农'],['中国银行','中'],['交通','交'],['民生','民'],['兴业','兴'],['光大','光'],['华夏','华'],['邮储','邮'],['北京','北'],['上海','上']];
+ const hit=known.find(x=>n.includes(x[0]));return '<span class="bank-logo">'+(hit?hit[1]:(n.slice(0,1)||'银'))+'</span>';
+}
+function renderUsage(){
+ const months=[];
+ const now=new Date();
+ for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+ const totals=months.map(m=>data.usage.filter(x=>x.month===m).reduce((a,x)=>a+Number(x.amount||0),0));
+ const max=Math.max(1,...totals),W=600,H=220,L=54,R=18,T=18,B=42,iw=W-L-R,ih=H-T-B;
+ const pts=totals.map((v,i)=>({x:L+(months.length===1?iw/2:i*iw/(months.length-1)),y:T+ih-(v/max)*ih,v}));
+ const poly=pts.map(p=>p.x+','+p.y).join(' ');
+ let grid=[0,.5,1].map(k=>{let y=T+ih-k*ih,val=max*k;return `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#e8e8ed" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end" fill="#8b8b93" font-size="11">${Math.round(val).toLocaleString('zh-CN')}</text>`}).join('');
+ let labels=pts.map((p,i)=>`<text x="${p.x}" y="${H-12}" text-anchor="middle" fill="#85858d" font-size="11">${months[i].slice(2).replace('-','/')}</text>`).join('');
+ let circles=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#1677ff" stroke="#fff" stroke-width="2"><title>${money(p.v)}</title></circle>`).join('');
+ document.getElementById('usageChart').innerHTML= data.usage.length?`<div style="font-size:25px;font-weight:750;margin:10px 0 0">${money(totals[5])}<span class="muted" style="font-size:12px;margin-left:8px">本月已录入使用金额</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近六个月信用卡使用金额曲线">${grid}<polyline points="${poly}" fill="none" stroke="#1677ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${circles}${labels}</svg>`:'<div class="empty">还没有月度使用数据。先录入每家银行的月度使用金额，曲线就会自动生成。</div>';
+ const sel=document.getElementById('usageBank'),prev=sel.value;
+ sel.innerHTML=data.banks.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+ if(data.banks.some(b=>b.id===prev))sel.value=prev;
+ const list=document.getElementById('usageList');
+ if(!data.usage.length)list.innerHTML='<div class="empty">暂无月度记录</div>';
+ else list.innerHTML=[...data.usage].sort((a,b)=>b.month.localeCompare(a.month)||a.bank.localeCompare(b.bank)).map(x=>`<div class="row"><div><b>${esc(x.bank)}</b><div class="sub">${esc(x.month)}${x.note?' · '+esc(x.note):''}</div></div><div style="text-align:right"><b>${money(x.amount)}</b><div class="actions" style="justify-content:flex-end;margin-top:5px"><button class="small" onclick="editUsage('${x.id}')">编辑</button><button class="small danger" onclick="deleteUsage('${x.id}')">删除</button></div></div></div>`).join('');
+}
 function render(){
  const total=data.banks.reduce((a,b)=>a+Number(b.limit||0),0);
  document.getElementById('total').textContent=money(total);
@@ -104,13 +155,14 @@ function render(){
  let banks=document.getElementById('banks');
  if(!data.banks.length){banks.innerHTML='<div class="empty">还没有信用卡数据<br>点击下方“添加银行 / 信用卡”开始建立你的额度档案。</div>'}
  else {banks.innerHTML=[...data.banks].sort((a,b)=>b.limit-a.limit).map(b=>`<div class="bank">
- <div class="bank-head"><div class="bank-name">${esc(b.name)}</div><div class="amount">${money(b.limit)}</div></div>
+ <div class="bank-head"><div class="bank-head-left">${bankLogo(b.name)}<div class="bank-name">${esc(b.name)}</div></div><div class="amount">${money(b.limit)}</div></div>
  <div class="cards">${b.cards.length?b.cards.map(c=>'• '+esc(c.name)).join('<br>'):'尚未添加具体卡片'}</div>
  <div class="actions"><button class="small" onclick="editBank('${b.id}')">编辑额度 / 添加卡片</button><button class="small ghost" onclick="addCard('${b.id}')">＋ 添加卡片</button><button class="small danger" onclick="removeBank('${b.id}')">删除银行</button></div>
  </div>`).join('')}
  let hist=document.getElementById('historyList');
  if(!data.history.length)hist.innerHTML='<div class="empty">暂无额度调整记录</div>';
  else hist.innerHTML=[...data.history].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="row history-item"><div><b>${esc(h.bank)}</b><div class="sub">${esc(h.date)} · ${esc(h.reason||'额度调整')}</div><div class="sub">${money(h.old)} → ${money(h.new)}</div></div><div class="delta ${h.delta>=0?'up':'down'}">${h.delta>0?'+':''}${money(h.delta)}</div></div>`).join('');
+ renderUsage();
 }
 function openModal(bank){document.getElementById('modal').classList.remove('hidden');document.getElementById('bankForm').dataset.mode=bank?'edit':'add';document.getElementById('bankId').value=bank?.id||'';document.getElementById('bankName').value=bank?.name||'';document.getElementById('bankLimit').value=bank?.limit??'';document.getElementById('cardName').value='';document.getElementById('reason').value='';document.getElementById('modalTitle').textContent=bank?'编辑银行额度':'添加银行';}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
@@ -128,14 +180,18 @@ document.getElementById('bankForm').onsubmit=e=>{
  else{b={id:id(),name,limit,cards:[]};if(card)b.cards.push({id:id(),name:card});data.banks.push(b);data.history.push({id:id(),bank:name,date:new Date().toISOString().slice(0,10),old:0,new:limit,delta:limit,reason:reason||'首次录入'})}
  save();closeModal();toast('保存成功，额度已自动汇总');
 };
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));['overview','history','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==btn.dataset.tab))});
+function editUsage(uid){let x=data.usage.find(v=>v.id===uid);if(!x)return;document.getElementById('usageMonth').value=x.month;let b=data.banks.find(v=>v.name===x.bank);if(b)document.getElementById('usageBank').value=b.id;document.getElementById('usageAmount').value=x.amount;document.getElementById('usageNote').value=x.note||'';document.getElementById('usageAmount').focus()}
+function deleteUsage(uid){if(confirm('确定删除这条月度使用记录吗？')){data.usage=data.usage.filter(x=>x.id!==uid);save();toast('记录已删除')}}
+document.getElementById('usageMonth').value=new Date().toISOString().slice(0,7);
+document.getElementById('usageForm').onsubmit=e=>{e.preventDefault();let month=document.getElementById('usageMonth').value,bid=document.getElementById('usageBank').value,amount=Number(document.getElementById('usageAmount').value),note=document.getElementById('usageNote').value.trim(),b=data.banks.find(x=>x.id===bid);if(!month||!b||!Number.isFinite(amount)||amount<0){alert('请先添加银行，并填写有效月份和金额');return}let old=data.usage.find(x=>x.month===month&&x.bank===b.name);if(old){old.amount=amount;old.note=note}else data.usage.push({id:id(),month,bank:b.name,amount,note});document.getElementById('usageAmount').value='';document.getElementById('usageNote').value='';save();toast('月度金额已保存，曲线已更新')};
+document.getElementById('resetUsage').onclick=()=>{document.getElementById('usageAmount').value='';document.getElementById('usageNote').value=''};
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));['overview','history','usage','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==btn.dataset.tab))});
 document.getElementById('exportJson').onclick=()=>download('信用卡额度备份-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
 document.getElementById('exportCsv').onclick=()=>{let rows=[['银行','共享额度（元）','信用卡数量','信用卡备注'],...data.banks.map(b=>[b.name,b.limit,b.cards.length,b.cards.map(c=>c.name).join('；')])];download('信用卡银行额度-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 function today(){return new Date().toISOString().slice(0,10)}
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.banks)||!Array.isArray(x.history))throw Error();if(confirm('导入将覆盖当前数据，确定继续吗？')){data=x;save();toast('恢复成功')}}catch(err){alert('文件格式不正确，无法恢复')}e.target.value=''};
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.banks)||!Array.isArray(x.history))throw Error();if(!Array.isArray(x.usage))x.usage=[];if(confirm('导入将覆盖当前数据，确定继续吗？')){data=x;save();toast('恢复成功')}}catch(err){alert('文件格式不正确，无法恢复')}e.target.value=''};
 document.getElementById('clearData').onclick=()=>{if(confirm('确定清空所有银行、信用卡和历史记录吗？此操作不可撤销。')){data={banks:[],history:[]};save();toast('数据已清空')}};
 render();
 </script>
-<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
 </body></html>
