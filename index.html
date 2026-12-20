@@ -430,14 +430,15 @@ $('billList').addEventListener('click',e=>{const b=e.target.closest('button');if
 let chartHitPoints=[];
 function drawChart(){const canvas=$('chart'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
 const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));return localMonthKey(d)});
- const vals=months.map(m=>data.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));const max=Math.max(100,...vals)*1.15,right=12,top=16,bottom=32;
- ctx.font='10px -apple-system';const yLabels=[0,1,2,3].map(i=>(max*(1-i/3)).toLocaleString('zh-CN',{maximumFractionDigits:0}));const left=Math.max(42,Math.ceil(Math.max(...yLabels.map(t=>ctx.measureText(t).width)))+16),cw=w-left-right,ch=h-top-bottom;ctx.textAlign='right';ctx.fillStyle='#8b95a5';ctx.strokeStyle='#edf0f5';ctx.lineWidth=1;
- for(let i=0;i<4;i++){const y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(yLabels[i],left-7,y+3)}
+ const vals=months.map(m=>data.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));const dataMax=Math.max(0,...vals),max=dataMax>0?dataMax:1,right=14,top=30,bottom=32;
+ ctx.font='10px -apple-system';const fmt=n=>Number(n).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});const yLabels=[fmt(dataMax),'0'];const left=Math.max(42,Math.ceil(Math.max(...yLabels.map(t=>ctx.measureText(t).width)))+16),cw=w-left-right,ch=h-top-bottom;ctx.textAlign='right';ctx.fillStyle='#8b95a5';ctx.strokeStyle='#edf0f5';ctx.lineWidth=1;
+ for(let i=0;i<4;i++){const y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();if(i===0)ctx.fillText(yLabels[0],left-7,y+3);if(i===3)ctx.fillText(yLabels[1],left-7,y+3)}
  const pts=vals.map((v,i)=>({x:left+(cw*i/5),y:top+ch-(v/max)*ch,month:months[i],amount:vals[i]}));chartHitPoints=pts;
  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#5272f5';ctx.lineWidth=2.5;ctx.stroke();
  if(pts.length){ctx.lineTo(pts[pts.length-1].x,top+ch);ctx.lineTo(pts[0].x,top+ch);ctx.closePath();const g=ctx.createLinearGradient(0,top,0,top+ch);g.addColorStop(0,'rgba(82,114,245,.22)');g.addColorStop(1,'rgba(82,114,245,0)');ctx.fillStyle=g;ctx.fill()}
  ctx.textAlign='center';ctx.fillStyle='#8b95a5';months.forEach((m,i)=>{ctx.fillText(m===localMonthKey()?'本月':m.slice(2),pts[i].x,h-9)});pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='#5272f5';ctx.fill()});
- 
+ let fs=10;ctx.font='600 '+fs+'px -apple-system';const widest=Math.max(0,...pts.filter(p=>p.amount>0).map(p=>ctx.measureText(fmt(p.amount)).width));if(widest>cw/5-3){fs=9;ctx.font='600 '+fs+'px -apple-system'}
+ ctx.textAlign='center';ctx.fillStyle='#3b4a6b';pts.forEach(p=>{if(!(p.amount>0))return;const t=fmt(p.amount),hw=ctx.measureText(t).width/2,x=Math.max(hw+2,Math.min(w-hw-2,p.x));ctx.fillText(t,x,p.y-9)});
 }
 const chartCanvas=$('chart'),chartTooltip=$('chartTooltip');
 function showChartAmount(clientX,clientY,preferX=false){
