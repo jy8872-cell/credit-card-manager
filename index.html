@@ -430,9 +430,9 @@ $('billList').addEventListener('click',e=>{const b=e.target.closest('button');if
 let chartHitPoints=[];
 function drawChart(){const canvas=$('chart'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
 const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));return localMonthKey(d)});
- const vals=months.map(m=>data.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));const max=Math.max(100,...vals)*1.15,left=42,right=12,top=16,bottom=32,cw=w-left-right,ch=h-top-bottom;
- ctx.font='10px -apple-system';ctx.textAlign='right';ctx.fillStyle='#8b95a5';ctx.strokeStyle='#edf0f5';ctx.lineWidth=1;
- for(let i=0;i<4;i++){const y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/3)).toLocaleString('zh-CN',{maximumFractionDigits:0}),left-7,y+3)}
+ const vals=months.map(m=>data.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));const max=Math.max(100,...vals)*1.15,right=12,top=16,bottom=32;
+ ctx.font='10px -apple-system';const yLabels=[0,1,2,3].map(i=>(max*(1-i/3)).toLocaleString('zh-CN',{maximumFractionDigits:0}));const left=Math.max(42,Math.ceil(Math.max(...yLabels.map(t=>ctx.measureText(t).width)))+16),cw=w-left-right,ch=h-top-bottom;ctx.textAlign='right';ctx.fillStyle='#8b95a5';ctx.strokeStyle='#edf0f5';ctx.lineWidth=1;
+ for(let i=0;i<4;i++){const y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(yLabels[i],left-7,y+3)}
  const pts=vals.map((v,i)=>({x:left+(cw*i/5),y:top+ch-(v/max)*ch,month:months[i],amount:vals[i]}));chartHitPoints=pts;
  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#5272f5';ctx.lineWidth=2.5;ctx.stroke();
  if(pts.length){ctx.lineTo(pts[pts.length-1].x,top+ch);ctx.lineTo(pts[0].x,top+ch);ctx.closePath();const g=ctx.createLinearGradient(0,top,0,top+ch);g.addColorStop(0,'rgba(82,114,245,.22)');g.addColorStop(1,'rgba(82,114,245,0)');ctx.fillStyle=g;ctx.fill()}
@@ -447,8 +447,9 @@ function showChartAmount(clientX,clientY,preferX=false){
  chartHitPoints.forEach(p=>{const dx=p.x-x,dy=p.y-y,d=preferX?Math.abs(dx):Math.hypot(dx,dy);if(d<best){best=d;nearest=p}});
  if(!nearest||best>(preferX?28:22)){chartTooltip.style.display='none';return}
  chartTooltip.textContent=money(nearest.amount);
- chartTooltip.style.left=Math.max(72,Math.min(rect.width-72,nearest.x))+'px';
- chartTooltip.style.top=Math.max(36,nearest.y)+'px';chartTooltip.style.display='block';
+ chartTooltip.style.display='block';const half=chartTooltip.offsetWidth/2+6;
+ chartTooltip.style.left=Math.max(half,Math.min(rect.width-half,nearest.x))+'px';
+ chartTooltip.style.top=Math.max(36,nearest.y)+'px';
 }
 chartCanvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')showChartAmount(e.clientX,e.clientY)});
 chartCanvas.addEventListener('pointerleave',()=>{chartTooltip.style.display='none'});
